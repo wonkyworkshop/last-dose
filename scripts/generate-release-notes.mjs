@@ -27,14 +27,14 @@ const lines = [
   "",
   "```sh",
   `docker pull ${image}:${version}`,
-  `docker run --rm -p 8080:8080 ${image}:${version}`,
+  `docker run --rm -p 127.0.0.1:18080:8080 ${image}:${version}`,
   "```",
   "",
   prerelease
     ? "This test release has only an exact version tag."
     : `You can also use \`${image}:latest\`.`,
   "",
-  "Open http://localhost:8080. The app saves data in your browser, not in the container. Save a JSON copy before you change the site address or browser.",
+  "Open http://localhost:18080. The app saves data in your browser, not in the container. Save a JSON copy before you change the site address or browser.",
   "",
   `Source: ${source}`,
   "",

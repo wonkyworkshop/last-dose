@@ -9,3 +9,4 @@
 - Track courses. A missed dose adds a new planned time.
 - Keep the log in the browser. Save or restore a JSON file.
 - Read Help and third-party notices in the app.
+- Build a Docker image. Use the public GitHub Pages information page.

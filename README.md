@@ -99,12 +99,13 @@ You can also build and run the Docker image:
 
 ```sh
 docker build -t last-dose .
-docker run --rm -p 8080:8080 last-dose
+docker run --rm -p 127.0.0.1:18080:8080 last-dose
 ```
 
-Open `http://localhost:8080`. The container serves only static files. It does
+Open `http://localhost:18080`. The container serves only static files. It does
 not store your log. The browser stores the log for the site address that you
 use. Save a JSON copy before you change that address or use another browser.
+If you make the app available on a network, put it behind HTTPS.
 
 ## Test and publish a release
 
