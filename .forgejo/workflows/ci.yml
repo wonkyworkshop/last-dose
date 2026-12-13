@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  test:
+    name: Test app and build image
+    runs-on: docker
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: https://code.forgejo.org/actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Build test image without a registry push
+        uses: https://github.com/aevea/action-kaniko@be5ce625a52485739db88cc75ebb8a9f8d269bd4
+        with:
+          registry: example.invalid
+          image: last-dose
+          tag: ci
+          username: ci
+          password: ci
+          extra_args: --no-push --build-arg SOURCE_COMMIT=${{ forgejo.sha }}

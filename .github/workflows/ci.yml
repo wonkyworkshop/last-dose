@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test app and container
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Build test image
+        run: docker build --build-arg SOURCE_COMMIT="$GITHUB_SHA" -t last-dose:ci .
+
+      - name: Check the container
+        run: |
+          set -eu
+          container="$(docker run -d -p 127.0.0.1:8080:8080 last-dose:ci)"
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors -o "$RUNNER_TEMP/last-dose-index.html" http://127.0.0.1:8080/
+          grep -q 'Last Dose' "$RUNNER_TEMP/last-dose-index.html"
+          curl --fail --silent --show-error -o "$RUNNER_TEMP/last-dose-notices.txt" http://127.0.0.1:8080/THIRD_PARTY_NOTICES.txt
+          grep -q 'React and React DOM' "$RUNNER_TEMP/last-dose-notices.txt"

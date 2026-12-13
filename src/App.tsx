@@ -7,6 +7,7 @@ const uid = () => crypto.randomUUID();
 const field = (f: FormData, name: string) => String(f.get(name) ?? "").trim();
 const dateTime = (at: string) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const timeText = (e: Entry) => e.time.kind === "exact" ? dateTime(e.time.at) : e.time.label;
+const builtAt = new Date(import.meta.env.VITE_BUILT_AT);
 const optionalNumber = (f: FormData, name: string) => field(f, name) ? Number(field(f, name)) : undefined;
 function readRules(f: FormData): Rules {
   const rules: Rules = {
@@ -361,8 +362,12 @@ export default function App() {
       </>}
       {page === "settings" && <>
         <section className="settings-section"><h2>Software information</h2><dl className="build-details">
-          <div><dt>Application</dt><dd>Last Dose · Wonky Workshop</dd></div>
-           <div><dt>Data format</dt><dd>v{data.version}</dd></div>
+           <div><dt>Application</dt><dd>Last Dose · Wonky Workshop</dd></div>
+           <div><dt>Version</dt><dd>v{import.meta.env.VITE_APP_VERSION}</dd></div>
+           <div><dt>Source commit</dt><dd><code title={import.meta.env.VITE_SOURCE_COMMIT}>{import.meta.env.VITE_SOURCE_COMMIT}</code></dd></div>
+           <div><dt>Build hash</dt><dd><code title={import.meta.env.VITE_BUILD_HASH}>{import.meta.env.VITE_BUILD_HASH}</code></dd></div>
+           <div><dt>Built</dt><dd>{Number.isNaN(builtAt.getTime()) ? "Unknown" : dateTime(builtAt.toISOString())}</dd></div>
+            <div><dt>Data format</dt><dd>v{data.version}</dd></div>
            <div><dt>Data location</dt><dd>{initial.error ? "The app cannot read the saved data" : external ? "The log changed in another tab. Reload this tab." : "This browser only. No sync."}</dd></div>
         </dl></section>
          <section className="settings-section"><h2>Your data</h2><div className="settings-copy">

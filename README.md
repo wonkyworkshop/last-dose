@@ -95,6 +95,56 @@ Run `npm run build`. Put all files in `dist/` on a static HTTP server. Use
 HTTPS unless you use localhost. The app needs HTTPS to make entry IDs. The
 files use relative paths, so you can put the app in a subdirectory.
 
+You can also build and run the Docker image:
+
+```sh
+docker build -t last-dose .
+docker run --rm -p 8080:8080 last-dose
+```
+
+Open `http://localhost:8080`. The container serves only static files. It does
+not store your log. The browser stores the log for the site address that you
+use. Save a JSON copy before you change that address or use another browser.
+
+## Test and publish a release
+
+GitHub and Forgejo each run tests and build the app on a branch push or a pull
+request. GitHub also starts the test image and checks the web page. Forgejo
+uses Kaniko to build a test image without a registry push.
+
+Before you make a release, set the same version in `package.json` and
+`package-lock.json`. Add a dated section for that version in `CHANGELOG.md`.
+Then push a tag such as `v0.1.0`. Both release workflows check the tag, run
+tests, build an image, publish it, and create release notes.
+
+GitHub publishes the image to `ghcr.io/<owner>/<repository>`. It uses the
+workflow token. Give the workflow permission to write packages and releases.
+You can make the package public in GitHub package settings if you want others
+to pull it without a token.
+
+Forgejo publishes the image to its package registry. Add an Actions secret
+named `WORKFLOW_TOKEN`. Give that token permission to write packages and
+repository releases. Do not put the token in a file.
+
+Stable tags also publish `latest`, the major version, and the major and minor
+version. A test release tag such as `v0.2.0-rc.1` publishes only its exact
+version. The release notes show the image name and a run command.
+
+Settings & About shows the app version, source commit, build hash, build time,
+and data format. A local build can show `unknown` for the commit if Git data
+is not available. Release images get the commit from the workflow.
+
+## Publish the public page
+
+The file `hosted-pages/index.html` is a public information page. It does not
+run the tracker. It does not collect or save medicine data.
+
+On GitHub, open **Settings → Pages** for this repository. Set **Build and
+deployment → Source** to **GitHub Actions**. Push changes to `hosted-pages/`
+on `main` to publish the page. You can also start the **Deploy public site**
+workflow manually. The workflow uploads only `hosted-pages/`. It does not
+upload the app or your browser data.
+
 ## Licenses
 
 The app uses the MIT License. Read `LICENSE`. In Settings & About, select

@@ -56,6 +56,10 @@ it("shows Help and opens the complete legal notices in a dialog", async () => {
   fireEvent.click(nav.getByRole("button", { name: "Help" }));
   expect(screen.getByRole("heading", { name: "Use a course" })).toBeInTheDocument();
   fireEvent.click(nav.getByRole("button", { name: "Settings / About" }));
+  expect(screen.getByText(`v${import.meta.env.VITE_APP_VERSION}`)).toBeInTheDocument();
+  expect(screen.getByText("Source commit")).toBeInTheDocument();
+  expect(screen.getByText("Build hash")).toBeInTheDocument();
+  expect(screen.getByText("Built")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "View notices" }));
   const dialog = screen.getByRole("dialog", { name: "Third-party notices" });
   await waitFor(() => expect(within(dialog).getByText(/THE SOFTWARE IS PROVIDED/)).toBeInTheDocument());

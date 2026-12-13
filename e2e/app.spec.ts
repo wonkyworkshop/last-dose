@@ -130,6 +130,10 @@ test("Help and legal notices stay in the app", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Record a dose" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Use a course" })).toBeVisible();
   await navigate(page, /^(Settings|Settings \/ About)$/);
+  await expect(page.getByText(/^v\d+\.\d+\.\d+$/)).toBeVisible();
+  await expect(page.getByText("Source commit")).toBeVisible();
+  await expect(page.getByText("Build hash")).toBeVisible();
+  await expect(page.getByText("Built", { exact: true })).toBeVisible();
   const button = page.getByRole("button", { name: "View notices" });
   await button.click();
   const dialog = page.getByRole("dialog", { name: "Third-party notices" });
